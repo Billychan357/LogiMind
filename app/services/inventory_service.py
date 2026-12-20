@@ -1,0 +1,74 @@
+from sqlalchemy.orm import Session
+from sqlalchemy import select
+from datetime import datetime
+
+from app.schemas.inventory import InventoryCreate,InboundCreate,OutboundCreate
+from app.models.inventory import Inventory,Inbound_record,Outbound_record
+from app.models.product import Product
+
+def inbound_product(db:Session,inbound_info:InboundCreate):
+    try:
+        db_inbound_record = Inbound_record(warehouse_id=inbound_info.warehouse_id,
+                                       product_id=inbound_info.product_id,
+                                       quantity=inbound_info.quantity,
+                                       slot_location=inbound_info.slot_location)
+        db.add(db_inbound_record)
+        stmt = select(Inventory).where(Inventory.warehouse_id == inbound_info.warehouse_id,
+                                   Inventory.product_id == inbound_info.product_id)
+        result = db.execute(stmt).scalar_one_or_none()
+        if result:
+            result.quantity += inbound_info.quantity
+        else:
+            db_inventory = Inventory(warehouse_id=inbound_info.warehouse_id,
+                                 product_id=inbound_info.product_id,
+                                 quantity=inbound_info.quantity,
+                                 slot_location=inbound_info.slot_location)
+            db.add(db_inventory)
+        db.commit()
+        db.refresh(db_inbound_record)
+        db.refresh(db_inventory)
+    except Exception:
+        db.rollback()    
+    return db_inbound_record
+
+def outbound_product(db:Session,outbound_info:OutboundCreate):
+    stmt = select(Inventory).where(Inventory.warehouse_id == outbound_info.warehouse_id,
+                                   Inventory.product_id == outbound_info.product_id)
+    result = db.execute(stmt).scalar_one_or_none()
+    if not result:
+        raise ValueError("inventory record does not exist")
+    
+    if result.quantity >= outbound_info.quantity:
+        result.quantity -= outbound_info.quantity
+    else:
+        raise ValueError("not enough inventory")
+    
+    db_outbound_record = Outbound_record(warehouse_id=outbound_info.warehouse_id,
+                                         product_id=outbound_info.product_id,
+                                         quantity=outbound_info.quantity)
+    db.add(db_outbound_record)
+    try:
+        db.commit()
+        db.refresh(db_outbound_record)
+    except Exception:
+        db.rollback()
+    return db_outbound_record
+
+def get_inventory_by_warehouse(db:Session,warehouse_id:int):
+    stmt = select(Inventory).where(Inventory.warehouse_id == warehouse_id)
+    result = db.execute(stmt)
+    return result.scalars().all()
+
+def get_alerts(db:Session):
+    stmt = select(Inventory).join(Product,Inventory.product_id == Product.id).where(Inventory.quantity < Product.safety_stock)
+    result = db.execute(stmt)
+    return result.scalars().all()
+
+
+
+
+    
+
+
+    
+

@@ -8,6 +8,9 @@ from app.models.order import Order
 from app.models.inventory import Inventory,Inbound_record,Outbound_record
 from app.models.vehicle import Vehicles
 from app.models.warehouse import Warehouse
+from app.api.warehouse import router as warehouse_router
+from app.api.product import router as product_router
+from app.api.inventory import router as inventory_router
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -15,6 +18,10 @@ async def lifespan(app:FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(warehouse_router)
+app.include_router(product_router)
+app.include_router(inventory_router)
+
 
 class HealthResponse(BaseModel):
     status: str

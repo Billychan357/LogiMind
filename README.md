@@ -110,7 +110,7 @@ docker-compose logs -f app
 ## 📅 项目 Roadmap (12周开发计划)
 
 - [x] **W1**: 项目初始化、数据库设计、FastAPI 骨架、Docker 化
-- [ ] **W2**: 仓储管理服务 (CRUD、出入库逻辑、库存预警 API)
+- [x] **W2**: 仓储管理服务 (CRUD、出入库逻辑、库存预警 API)
 - [ ] **W3**: 路径规划服务 (接入 OR-Tools 解决 VRP 问题)
 - [ ] **W4**: 数据模拟与灌库 (Faker 生成逼真物流流水数据)
 - [ ] **W5**: AI Agent 核心 (LangChain 接入大模型，实现 Function Calling)
