@@ -1,8 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from datetime import datetime
 
-from app.schemas.inventory import InventoryCreate,InboundCreate,OutboundCreate
+from app.schemas.inventory import InboundCreate,OutboundCreate
 from app.models.inventory import Inventory,Inbound_record,Outbound_record
 from app.models.product import Product
 
