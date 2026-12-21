@@ -12,6 +12,7 @@ from app.api.warehouse import router as warehouse_router
 from app.api.product import router as product_router
 from app.api.inventory import router as inventory_router
 from app.api.order import router as order_router
+from app.api.routing import router as plan_router
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -23,6 +24,7 @@ app.include_router(warehouse_router)
 app.include_router(product_router)
 app.include_router(inventory_router)
 app.include_router(order_router)
+app.include_router(plan_router)
 
 
 class HealthResponse(BaseModel):

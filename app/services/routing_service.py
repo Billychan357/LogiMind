@@ -17,22 +17,22 @@ def plan(db:Session,routing_info:RoutingRequest):
 
     distance_matrix = [[0]*no_of_location for i in range(no_of_location)]
     demand = [0]
-    warehouse_location = db.execute(select(Warehouse.location_lat,Warehouse.location_lng).where(Warehouse.id == routing_info.warehouse_id)).scalar_one_or_none()
+    warehouse_location = db.execute(select(Warehouse.location_lat,Warehouse.location_lng).where(Warehouse.id == routing_info.warehouse_id)).one_or_none()
     if warehouse_location is None:
         raise ValueError("there is no such warehouse location")
     locations = [warehouse_location]
     for order_id in routing_info.order_ids:
-        order_location = db.execute(select(Order.dest_lat,Order.dest_lng).where(Order.id == order_id)).scalar_one_or_none()
+        order_location = db.execute(select(Order.dest_lat,Order.dest_lng).where(Order.id == order_id)).one_or_none()
         if order_location is None:
             raise ValueError(f"Order {order_id} not found")
         order_demand = db.execute(select(Order.quantity).where(Order.id == order_id)).scalar_one_or_none()
         locations.append(order_location)
         demand.append(order_demand)
-    x,y = 0
+    x = 0
     for i in locations:
         y = 0
         for j in locations:
-            distance_matrix[x][y] = sqrt((i[0]-j[0])**2 + (i[1]-j[1])**2)
+            distance_matrix[x][y] = int(sqrt((i[0]-j[0])**2 + (i[1]-j[1])**2) * 10000)
             y += 1
         x += 1
 
@@ -51,7 +51,7 @@ def plan(db:Session,routing_info:RoutingRequest):
     demand_callback_index = routing.RegisterUnaryTransitCallback(demand_callback)
     routing.AddDimensionWithVehicleCapacity(demand_callback_index,
                                             0,
-                                            routing_info.vehicle_capacity,
+                                            [routing_info.vehicle_capacity] * routing_info.vehicle_count,
                                             True,
                                             "Capacity",)
     search_parameters = pywrapcp.DefaultRoutingSearchParameters()
@@ -79,6 +79,7 @@ def plan(db:Session,routing_info:RoutingRequest):
                 previous_index = index
                 index = solution.Value(routing.NextVar(index))
                 route_distance += routing.GetArcCostForVehicle(previous_index,index,vehicle_id)
+            route_distance /= 10000    
             total_distance += route_distance
             total_load += route_load
             vehicle = VehicleRoute(vehicle_id=vehicle_id,

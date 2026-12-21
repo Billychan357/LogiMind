@@ -111,7 +111,7 @@ docker-compose logs -f app
 
 - [x] **W1**: 项目初始化、数据库设计、FastAPI 骨架、Docker 化
 - [x] **W2**: 仓储管理服务 (CRUD、出入库逻辑、库存预警 API)
-- [ ] **W3**: 路径规划服务 (接入 OR-Tools 解决 VRP 问题)
+- [x] **W3**: 路径规划服务 (接入 OR-Tools 解决 VRP 问题)
 - [ ] **W4**: 数据模拟与灌库 (Faker 生成逼真物流流水数据)
 - [ ] **W5**: AI Agent 核心 (LangChain 接入大模型，实现 Function Calling)
 - [ ] **W6**: Agent 体验优化 (多轮对话、错误处理、Prompt 工程)
