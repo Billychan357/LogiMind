@@ -6,13 +6,17 @@ from math import sqrt
 from app.schemas.routing import RoutingRequest,VehicleRoute,RoutingResponse
 from app.models.order import Order
 from app.models.warehouse import Warehouse
+from app.models.vehicle import Vehicles
 
 def plan(db:Session,routing_info:RoutingRequest):
     no_of_location = len(routing_info.order_ids)+1
+    vehicle_capacity = db.execute(select(Vehicles.capacity).where(Vehicles.warehouse_id == routing_info.warehouse_id)).scalars().all()
+    vehicle_count = len(vehicle_capacity)
+    if vehicle_count == 0:
+        raise ValueError(f"Warehouse {routing_info.warehouse_id} has no vehicles")
     manager = pywrapcp.RoutingIndexManager(no_of_location,
-                                           routing_info.vehicle_count,
+                                           vehicle_count,
                                            0)
-
     routing = pywrapcp.RoutingModel(manager)
 
     distance_matrix = [[0]*no_of_location for i in range(no_of_location)]
@@ -51,7 +55,7 @@ def plan(db:Session,routing_info:RoutingRequest):
     demand_callback_index = routing.RegisterUnaryTransitCallback(demand_callback)
     routing.AddDimensionWithVehicleCapacity(demand_callback_index,
                                             0,
-                                            [routing_info.vehicle_capacity] * routing_info.vehicle_count,
+                                            vehicle_capacity,
                                             True,
                                             "Capacity",)
     search_parameters = pywrapcp.DefaultRoutingSearchParameters()
@@ -66,7 +70,7 @@ def plan(db:Session,routing_info:RoutingRequest):
         total_distance = 0
         total_load = 0
         route_list = []
-        for vehicle_id in range(routing_info.vehicle_count):
+        for vehicle_id in range(vehicle_count):
             index = routing.Start(vehicle_id)
             route_distance = 0
             route_load = 0
@@ -89,9 +93,3 @@ def plan(db:Session,routing_info:RoutingRequest):
             route_list.append(vehicle)
         db_routeresult = RoutingResponse(routes=route_list,total_distance=total_distance,total_load=total_load)
         return db_routeresult            
-        
-
-        
-
-
-

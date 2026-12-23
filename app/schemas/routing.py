@@ -1,10 +1,8 @@
-from pydantic import BaseModel,ConfigDict
+from pydantic import BaseModel
 
 class RoutingRequest(BaseModel):
     warehouse_id:int
     order_ids:list[int]
-    vehicle_count:int
-    vehicle_capacity:int
 
 class VehicleRoute(BaseModel):
     vehicle_id:int
