@@ -25,7 +25,8 @@ def inbound_product(db:Session,inbound_info:InboundCreate):
             db.add(db_inventory)
         db.commit()
         db.refresh(db_inbound_record)
-        db.refresh(db_inventory)
+        if not result:
+            db.refresh(db_inventory)
     except Exception:
         db.rollback()    
     return db_inbound_record
@@ -59,9 +60,9 @@ def get_inventory_by_warehouse(db:Session,warehouse_id:int):
     return result.scalars().all()
 
 def get_alerts(db:Session):
-    stmt = select(Inventory).join(Product,Inventory.product_id == Product.id).where(Inventory.quantity < Product.safety_stock)
+    stmt = select(Inventory,Product.name,Product.sku,Product.safety_stock).join(Product,Inventory.product_id == Product.id).where(Inventory.quantity < Product.safety_stock)
     result = db.execute(stmt)
-    return result.scalars().all()
+    return result.all()
 
 
 
