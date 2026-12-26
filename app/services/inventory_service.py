@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from app.schemas.inventory import InboundCreate,OutboundCreate
+from app.schemas.inventory import InboundCreate,OutboundCreate,AlertResponse
 from app.models.inventory import Inventory,Inbound_record,Outbound_record
 from app.models.product import Product
 
@@ -61,8 +61,17 @@ def get_inventory_by_warehouse(db:Session,warehouse_id:int):
 
 def get_alerts(db:Session):
     stmt = select(Inventory,Product.name,Product.sku,Product.safety_stock).join(Product,Inventory.product_id == Product.id).where(Inventory.quantity < Product.safety_stock)
-    result = db.execute(stmt)
-    return result.all()
+    result = db.execute(stmt).all()
+    alert_list = []
+    for product in result:
+        alert = AlertResponse(warehouse_id=product[0].warehouse_id,
+                              product_name=product[1],
+                              sku=product[2],
+                              quantity=product[0].quantity,
+                              safety_stock=product[3],
+                              slot_location=product[0].slot_location)
+        alert_list.append(alert)
+    return alert_list
 
 
 

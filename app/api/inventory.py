@@ -22,7 +22,7 @@ def outbound(outbound_info:inventory.OutboundCreate,db:Session=Depends(get_db)):
                             detail=str(e))
     return new_outbound_record
 
-@router.get("/alerts",response_model=list[inventory.InventoryResponse])
+@router.get("/alerts",response_model=list[inventory.AlertResponse])
 def get_alerts(db:Session=Depends(get_db)):
     result = inventory_service.get_alerts(db=db)
     if not result:

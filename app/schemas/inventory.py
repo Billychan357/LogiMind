@@ -45,3 +45,11 @@ class OutboundResponse(BaseModel):
     product_id:int
     quantity:int
     created_at:datetime
+
+class AlertResponse(BaseModel):
+    warehouse_id:int
+    product_name:str
+    sku:str
+    quantity:int
+    safety_stock:int
+    slot_location:str

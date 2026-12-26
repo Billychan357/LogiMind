@@ -20,9 +20,9 @@ def get_inventory_alerts():
         db.close()
     statement = []
     for record in result:
-        statement.append(f"仓库{record[0].warehouse_id}的商品'{record[1]}'\
-                        (SKU:{record[2]})当前库存{record[0].quantity}件,\
-                        安全库存{record[3]}件,货位{record[0].slot_location}")
+        statement.append(f"仓库{record.warehouse_id}的商品'{record.product_name}'\
+                        (SKU:{record.sku})当前库存{record.quantity}件,\
+                        安全库存{record.safety_stock}件,货位{record.slot_location}")
     if not statement:
         return "当前没有库存预警"
     else:
