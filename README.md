@@ -114,7 +114,7 @@ docker-compose logs -f app
 - [x] **W3**: 路径规划服务 (接入 OR-Tools 解决 VRP 问题)
 - [x] **W4**: 数据模拟与灌库 (AI生成逼真物流流水数据)
 - [x] **W5**: AI Agent 核心 (LangChain 接入大模型，实现 Function Calling)
-- [ ] **W6**: Agent 体验优化 (多轮对话、错误处理、Prompt 工程)
+- [x] **W6**: Agent 体验优化 (多轮对话、错误处理、Prompt 工程)
 - [ ] **W7-W9**: Streamlit 前端开发 (对话页、地图可视化、数据看板)
 - [ ] **W10**: 前后端联调与集成测试
 - [ ] **W11**: 阿里云 ECS 部署与 Nginx 配置
