@@ -92,4 +92,6 @@ def plan(db:Session,routing_info:RoutingRequest):
                                    total_load=route_load)
             route_list.append(vehicle)
         db_routeresult = RoutingResponse(routes=route_list,total_distance=total_distance,total_load=total_load)
-        return db_routeresult            
+        return db_routeresult
+    else:
+        raise ValueError("无法规划路线：可能是订单总需求超过了车辆总容量，或者无可行解。")            
