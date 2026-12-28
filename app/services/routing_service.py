@@ -13,7 +13,7 @@ def plan(db:Session,routing_info:RoutingRequest):
     vehicle_capacity = db.execute(select(Vehicles.capacity).where(Vehicles.warehouse_id == routing_info.warehouse_id)).scalars().all()
     vehicle_count = len(vehicle_capacity)
     if vehicle_count == 0:
-        raise ValueError(f"Warehouse {routing_info.warehouse_id} has no vehicles")
+        raise ValueError(f"仓库 {routing_info.warehouse_id} 没有任何可用车辆")
     manager = pywrapcp.RoutingIndexManager(no_of_location,
                                            vehicle_count,
                                            0)
@@ -23,15 +23,14 @@ def plan(db:Session,routing_info:RoutingRequest):
     demand = [0]
     warehouse_location = db.execute(select(Warehouse.location_lat,Warehouse.location_lng).where(Warehouse.id == routing_info.warehouse_id)).one_or_none()
     if warehouse_location is None:
-        raise ValueError("there is no such warehouse location")
+        raise ValueError("该仓库位置不存在")
     locations = [warehouse_location]
     for order_id in routing_info.order_ids:
-        order_location = db.execute(select(Order.dest_lat,Order.dest_lng).where(Order.id == order_id)).one_or_none()
-        if order_location is None:
-            raise ValueError(f"Order {order_id} not found")
-        order_demand = db.execute(select(Order.quantity).where(Order.id == order_id)).scalar_one_or_none()
-        locations.append(order_location)
-        demand.append(order_demand)
+        order = db.execute(select(Order).where(Order.id == order_id, Order.warehouse_id == routing_info.warehouse_id)).one_or_none()
+        if order is None:
+            raise ValueError(f"订单{order_id}无法在仓库{routing_info.warehouse_id}找到")
+        locations.append([order[0].dest_lat,order[0].dest_lng])
+        demand.append(order[0].quantity)
     x = 0
     for i in locations:
         y = 0

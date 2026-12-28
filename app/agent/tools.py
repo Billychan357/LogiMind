@@ -1,7 +1,7 @@
 from langchain_core.tools import tool
 
 from app.database import SessionLocal
-from app.services import inventory_service,order_service,routing_service,product_service
+from app.services import inventory_service,order_service,routing_service,product_service,warehouse_service
 from app.schemas.inventory import InboundCreate,OutboundCreate
 from app.schemas.routing import RoutingRequest
 
@@ -94,6 +94,7 @@ def get_orders_by_warehouse(warehouse_id:int):
     "该工具用于查询指定仓库的所有订单"
     "输入:仓库id"
     "输出(示例):仓库1有以下的订单:{50件商品1,送到10.2,5.3。收件人:theo,创建时间:xxx,状态:xxx}"
+    "返回结果包含每个订单的唯一 ID,规划路线时必须使用这些 ID"
     db = SessionLocal()
     try:
         result = order_service.get_orders(db,warehouse_id)
@@ -103,7 +104,7 @@ def get_orders_by_warehouse(warehouse_id:int):
         db.close()
     orders = []
     for order in result:
-        orders.append(f"{order.quantity}件商品{order.product_id},送到{order.dest_lat},{order.dest_lng}。收件人:{order.customer_name},创建时间:{order.created_at},状态:{order.status}")
+        orders.append(f"订单{order.id}: {order.quantity}件商品{order.product_id},送到{order.dest_lat},{order.dest_lng}。收件人:{order.customer_name},创建时间:{order.created_at},状态:{order.status}")
     return f"仓库{warehouse_id}有以下订单:\n" + "\n".join(orders)
 
 @tool
@@ -148,3 +149,18 @@ def get_product_list():
     for product in result:
         product_list.append(f"商品id:{product.id} 商品名称:{product.name}")
     return "\n".join(product_list)
+
+@tool
+def get_warehouse_list():
+    "该工具用于展示所有仓库名称对应的仓库id,输出示例为:商品id:1 仓库名称:xxx"
+    db = SessionLocal()
+    try:
+        result = warehouse_service.get_warehouses(db)
+    except Exception as e:
+        raise Exception(str(e))
+    finally:
+        db.close()
+    warehouse_list = []
+    for warehouse in result:
+        warehouse_list.append(f"仓库id:{warehouse.id} 仓库名称:{warehouse.name}")
+    return "\n".join(warehouse_list)

@@ -1,0 +1,38 @@
+import streamlit as st
+import requests
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+base_url = os.getenv("BASE_URL")
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+st.session_state.messages = st.session_state.messages[-20:]
+for message in st.session_state.messages:
+    display_role = "user" if message["role"] == "human" else "assistant"
+    with st.chat_message(display_role):
+        st.markdown(message["content"])
+
+if prompt := st.chat_input("今天想做什么？"):
+    try:
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.spinner("思考中..."):
+            response = requests.post(f"{base_url}/agent/",json={'message':prompt,'history':st.session_state.messages})
+            if response.status_code == 201:
+                ai_msg = response.json()
+            else:
+                st.error(f"AI 回复失败: {response.json().get('detail', '未知错误')}")
+                st.stop()
+        
+        with st.chat_message("assistant"):
+            st.markdown(ai_msg['response'])
+            st.session_state.messages.append({"role": "human", "content": prompt})
+            st.session_state.messages.append({"role": "ai", "content": ai_msg['response']})
+
+    except Exception as e:
+        st.error(f"无法连接后端服务：{e}")
+        st.stop()

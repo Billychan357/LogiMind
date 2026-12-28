@@ -18,7 +18,7 @@ def create_product(product_info:product.ProductCreate,
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="the product already exist"
+            detail="该商品已经被创建"
         )
     return new_product
 
@@ -36,7 +36,7 @@ def get_product(product_id:int,db:Session=Depends(get_db)):
     if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="cannot find the product with this id"
+            detail="找不到该商品编号所属的商品"
         )
     else:
         return result

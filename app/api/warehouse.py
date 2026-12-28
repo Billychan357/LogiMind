@@ -18,7 +18,7 @@ def create_warehouse(warehouse_info:warehouse.WarehouseCreate,
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="the warehouse already exist"
+            detail="该仓库已存在"
         )
     return new_warehouse
 
@@ -36,7 +36,7 @@ def get_warehouse(warehouse_id:int,db:Session=Depends(get_db)):
     if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="cannot find the warehouse with this id"
+            detail="找不到该仓库编号所属的仓库"
         )
     else:
         return result
