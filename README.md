@@ -19,16 +19,17 @@
 
 ## ✨ 核心功能
 
-### ✅ 已完成 (Phase 1-3)
+### ✅ 已完成 (Phase 1-4)
 - **高可用后端骨架**：基于 FastAPI 构建异步 RESTful API。
 - **关系型数据模型**：使用 SQLAlchemy 2.0 设计了包含仓库、商品、库存、订单、车辆等 7 张核心业务表。
 - **容器化支持**：提供完整的 `Dockerfile` 与 `docker-compose.yml`，支持一键部署与数据卷持久化。
 - **智能仓储管理 (WMS)**：商品入库/出库流转、实时库存查询、低于安全阈值自动预警、货位智能分配。
 - **运筹路径规划**：集成 Google OR-Tools，解决带容量约束和时间窗的多车辆路径问题 (CVRP)。
 - **AI Agent 核心**：基于 LangChain 构建 Agent，集成 DeepSeek / Qwen API，实现意图识别与工具自动调用 (Function Calling)。
-
-### 🚧 开发中 / 计划实现 (Phase 4)
 - **可视化交互前端**：基于 Streamlit 构建对话界面，结合 Folium (Leaflet) 实现配送路线的地图动态渲染。
+
+### 🚧 开发中 / 计划实现 (Phase )
+
 
 ---
 
@@ -115,7 +116,7 @@ docker-compose logs -f app
 - [x] **W4**: 数据模拟与灌库 (AI生成逼真物流流水数据)
 - [x] **W5**: AI Agent 核心 (LangChain 接入大模型，实现 Function Calling)
 - [x] **W6**: Agent 体验优化 (多轮对话、错误处理、Prompt 工程)
-- [ ] **W7-W9**: Streamlit 前端开发 (对话页、地图可视化、数据看板)
+- [x] **W7-W9**: Streamlit 前端开发 (对话页、地图可视化、数据看板)
 - [ ] **W10**: 前后端联调与集成测试
 - [ ] **W11**: 阿里云 ECS 部署与 Nginx 配置
 - [ ] **W12**: 文档完善、录屏演示、作品集交付
