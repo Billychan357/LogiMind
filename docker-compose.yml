@@ -1,10 +1,22 @@
 services:
 
-  app:
-    build: .
-
+  backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile.backend
     ports:
       - 8000:8000
-
     volumes:
       - ./data:/code/data
+    env_file:
+      - .env
+  
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - 8501:8501
+    environment:
+      - BASE_URL=http://backend:8000
+
