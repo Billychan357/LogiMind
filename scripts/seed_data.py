@@ -121,7 +121,7 @@ for inbound_count in range(50):
     warehouse_id = random.randint(1,len(warehouses))
     product_id = random.randint(1,len(products))
     quantity = random.randint(50,200)
-    created_at = datetime.datetime.now() - datetime.timedelta(days=random.randint(30))
+    created_at = datetime.datetime.now() - datetime.timedelta(days=random.randint(0,30))
 
     new_inbound_record = Inbound_record(warehouse_id=warehouse_id,
                                         product_id=product_id,
@@ -135,7 +135,7 @@ for outbound_count in range(50):
     warehouse_id = random.randint(1,len(warehouses))
     product_id = random.randint(1,len(products))
     quantity = random.randint(50,200)
-    created_at = datetime.datetime.now() - datetime.timedelta(days=random.randint(30))
+    created_at = datetime.datetime.now() - datetime.timedelta(days=random.randint(0,30))
 
     new_outbound_record = Outbound_record(warehouse_id=warehouse_id,
                                         product_id=product_id,
