@@ -36,7 +36,7 @@ def outbound_product(db:Session,outbound_info:OutboundCreate):
                                    Inventory.product_id == outbound_info.product_id)
     result = db.execute(stmt).scalar_one_or_none()
     if not result:
-        raise ValueError("入库记录不存在")
+        raise ValueError("库存记录不存在")
     
     if result.quantity >= outbound_info.quantity:
         result.quantity -= outbound_info.quantity
