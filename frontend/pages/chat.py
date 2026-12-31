@@ -7,6 +7,19 @@ from dotenv import load_dotenv
 load_dotenv()
 base_url = os.getenv("BASE_URL")
 
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    pwd = st.text_input("请输入访问密码", type="password")
+    if pwd:
+        if pwd == os.getenv("DEMO_PASSWORD"):
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("密码错误")
+    st.stop() 
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 st.session_state.messages = st.session_state.messages[-20:]

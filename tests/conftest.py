@@ -8,6 +8,8 @@ from app.models.order import Order
 from app.models.inventory import Inventory, Inbound_record, Outbound_record
 from app.models.vehicle import Vehicles
 from app.models.warehouse import Warehouse
+from app.main import app
+from app.database import get_db
 
 import pytest
 
@@ -16,6 +18,15 @@ test_engine = create_engine(TEST_DATABASE_URL,
                             connect_args={"check_same_thread":False},
                             poolclass=StaticPool)
 SessionLocal = sessionmaker(bind=test_engine,expire_on_commit=False)
+
+def override_get_db():
+    db = SessionLocal() 
+    try:
+        yield db
+    finally:
+        db.close()
+
+app.dependency_overrides[get_db] = override_get_db
 
 @pytest.fixture(scope="function")
 def session():

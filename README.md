@@ -117,8 +117,8 @@ docker-compose logs -f app
 - [x] **W5**: AI Agent 核心 (LangChain 接入大模型，实现 Function Calling)
 - [x] **W6**: Agent 体验优化 (多轮对话、错误处理、Prompt 工程)
 - [x] **W7-W9**: Streamlit 前端开发 (对话页、地图可视化、数据看板)
-- [ ] **W10**: 前后端联调与集成测试
-- [ ] **W11**: 阿里云 ECS 部署与 Nginx 配置
+- [x] **W10**: 前后端联调与集成测试
+- [x] **W11**: 阿里云 ECS 部署与 Nginx 配置
 - [ ] **W12**: 文档完善、录屏演示、作品集交付
 
 ---
