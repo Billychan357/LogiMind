@@ -11,6 +11,10 @@ if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
 if not st.session_state.authenticated:
+    if not os.getenv("DEMO_PASSWORD") :
+        st.error("服务器未配置密码")
+        st.stop()
+    
     pwd = st.text_input("请输入访问密码", type="password")
     if pwd:
         if pwd == os.getenv("DEMO_PASSWORD"):
