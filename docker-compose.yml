@@ -1,6 +1,23 @@
 services:
+  db:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    
 
   backend:
+    restart: unless-stopped
     build: 
       context: .
       dockerfile: Dockerfile.backend
@@ -10,8 +27,12 @@ services:
       - ./data:/code/data
     env_file:
       - .env
+    depends_on: 
+      db: 
+        condition: service_healthy
   
   frontend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile.frontend
@@ -19,4 +40,7 @@ services:
       - 8501:8501
     environment:
       - BASE_URL=http://backend:8000
+
+volumes:
+  pgdata:
 
