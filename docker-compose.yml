@@ -40,6 +40,7 @@ services:
       - 8501:8501
     environment:
       - BASE_URL=http://backend:8000
+      - DEMO_PASSWORD=${DEMO_PASSWORD}
 
 volumes:
   pgdata:
