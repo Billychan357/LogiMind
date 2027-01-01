@@ -38,9 +38,15 @@ if prompt := st.chat_input("今天想做什么？"):
             st.markdown(prompt)
 
         with st.spinner("思考中..."):
-            response = requests.post(f"{base_url}/agent/",json={'message':prompt,'history':st.session_state.messages})
+            real_ip = st.context.headers.get("x-real-ip")
+            headers = {'X-Client-IP':real_ip} if real_ip else {}
+            response = requests.post(f"{base_url}/agent/",json={'message':prompt,'history':st.session_state.messages},
+                                     headers=headers)
             if response.status_code == 201:
                 ai_msg = response.json()
+            elif response.status_code == 429:
+                st.warning(response.json().get('detail','未知错误'))
+                st.stop()
             else:
                 st.error(f"AI 回复失败: {response.json().get('detail', '未知错误')}")
                 st.stop()

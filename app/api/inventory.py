@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.schemas import inventory
 from app.database import get_db
 from app.services import inventory_service
+from app.redis_utils import get_cache,set_cache,ALERTS_CACHE_KEY
 
 router = APIRouter(prefix="/inventory",tags=["inventory management"])
 
@@ -24,10 +25,16 @@ def outbound(outbound_info:inventory.OutboundCreate,db:Session=Depends(get_db)):
 
 @router.get("/alerts",response_model=list[inventory.AlertResponse])
 def get_alerts(db:Session=Depends(get_db)):
-    result = inventory_service.get_alerts(db=db)
-    if not result:
-        return []
+    key = ALERTS_CACHE_KEY
+    data = get_cache(key)
+    if data is not None:
+        return data
     else:
+        result = inventory_service.get_alerts(db=db)
+        data = []
+        for item in result:
+            data.append(item.model_dump())
+        set_cache(key,data,60)
         return result
 
 @router.get("/{warehouse_id}",response_model=list[inventory.InventoryResponse])

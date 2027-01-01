@@ -10,8 +10,10 @@ from app.models.vehicle import Vehicles
 from app.models.warehouse import Warehouse
 from app.main import app
 from app.database import get_db
+from app import redis_utils
 
 import pytest
+import fakeredis
 
 TEST_DATABASE_URL = "sqlite:///:memory:"
 test_engine = create_engine(TEST_DATABASE_URL,
@@ -36,6 +38,13 @@ def session():
             yield session
     finally:
         Base.metadata.drop_all(test_engine)
+
+@pytest.fixture
+def fake_redis(monkeypatch):
+    fake = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(redis_utils,"r",fake)
+    yield fake
+    fake.flushall()
 
 
     

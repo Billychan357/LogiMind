@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.schemas.inventory import InboundCreate,OutboundCreate,AlertResponse
 from app.models.inventory import Inventory,Inbound_record,Outbound_record
 from app.models.product import Product
+from app.redis_utils import delete_cache,ALERTS_CACHE_KEY
 
 def inbound_product(db:Session,inbound_info:InboundCreate):
     try:
@@ -24,6 +25,7 @@ def inbound_product(db:Session,inbound_info:InboundCreate):
                                  slot_location=inbound_info.slot_location)
             db.add(db_inventory)
         db.commit()
+        delete_cache(ALERTS_CACHE_KEY)
         db.refresh(db_inbound_record)
         if not result:
             db.refresh(db_inventory)
@@ -49,6 +51,7 @@ def outbound_product(db:Session,outbound_info:OutboundCreate):
     db.add(db_outbound_record)
     try:
         db.commit()
+        delete_cache(ALERTS_CACHE_KEY)
         db.refresh(db_outbound_record)
     except Exception:
         db.rollback()
