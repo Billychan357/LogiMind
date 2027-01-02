@@ -41,9 +41,13 @@ if prompt := st.chat_input("今天想做什么？"):
             real_ip = st.context.headers.get("x-real-ip")
             headers = {'X-Client-IP':real_ip} if real_ip else {}
             response = requests.post(f"{base_url}/agent/",json={'message':prompt,'history':st.session_state.messages},
-                                     headers=headers)
+                                     headers=headers,stream=True)
+            ai_msg = []
             if response.status_code == 201:
-                ai_msg = response.json()
+                def get_stream_output():
+                    for chunk in response.iter_content(chunk_size=None,decode_unicode=True):
+                        ai_msg.append(chunk)
+                        yield chunk
             elif response.status_code == 429:
                 st.warning(response.json().get('detail','未知错误'))
                 st.stop()
@@ -52,9 +56,9 @@ if prompt := st.chat_input("今天想做什么？"):
                 st.stop()
         
         with st.chat_message("assistant"):
-            st.markdown(ai_msg['response'])
+            st.write_stream(get_stream_output())
             st.session_state.messages.append({"role": "human", "content": prompt})
-            st.session_state.messages.append({"role": "ai", "content": ai_msg['response']})
+            st.session_state.messages.append({"role": "ai", "content": "".join(ai_msg)})
 
     except Exception as e:
         st.error(f"无法连接后端服务：{e}")

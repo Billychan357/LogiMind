@@ -16,5 +16,3 @@ agent = create_agent(model=gateway_model,
                             tools.outbound_prod,tools.plan_routing,
                             tools.get_product_list,tools.get_warehouse_list],
                     system_prompt=prompts.system_msg)
-
-
